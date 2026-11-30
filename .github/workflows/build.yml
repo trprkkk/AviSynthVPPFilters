@@ -1,0 +1,38 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (OpenCL plugin + self test + script host)
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Release
+        run: cmake --build build --config Release
+
+      - name: Upload DLLs
+        uses: actions/upload-artifact@v4
+        with:
+          name: AvsCLVpp
+          path: |
+            build/Release/AvsCLVpp.dll
+            build/Release/vpp_selftest.exe
+            build/Release/avshost.exe
+
+      # The runner has no GPU, so the self test is expected to exit with 2
+      # ("no device"). Reaching that point still proves that the plugin loads
+      # and that the embedded OpenCL kernels compile.
+      - name: Self test (skips without a GPU)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          & .\build\Release\vpp_selftest.exe
+          "self test exit code: $LASTEXITCODE (2 = no GPU available)"

@@ -41,7 +41,7 @@ VppChain("--vpp-deband range=20 thre=15 --vpp-unsharp strength=0.8")
 
 | 項目 | 内容 |
 | --- | --- |
-| OS / コンパイラ | Windows x64, Visual Studio 2022 (MSVC 19.4x で検証) |
+| OS / コンパイラ | Windows x64, Visual Studio 2022 以降 (MSVC 19.44 / 19.51 で検証) |
 | CMake | 3.20 以上 |
 | CUDA | CUDA Toolkit。CUDA 版を作る場合のみ |
 | OpenCL | `include/CL/*` にヘッダを同梱済み。`OpenCL.dll` は実行時に動的ロード |
@@ -54,6 +54,11 @@ scripts\build.bat
 ```
 
 `build\Release\AvsCLVpp.dll` と `build\Release\vpp_selftest.exe` ができます。
+CMake の既定ジェネレータを使うので、インストールされている最新の Visual Studio が
+自動的に選ばれます。特定のバージョンに固定したい場合は `VPP_GENERATOR` を設定して
+ください (例: `set VPP_GENERATOR=Visual Studio 17 2022`)。
+
+CMake オプション `ENABLE_CUDA` の既定値は `OFF` です。
 `scripts\build.bat -DENABLE_CUDA=ON` で CMake の CUDA 対応も使えますが、こちらは
 **Visual Studio に CUDA のビルド統合が入っている**必要があります (入っていないと
 `No CUDA toolset found` で止まります)。
@@ -85,7 +90,7 @@ build-direct\vpp_selftest_cuda.exe
 CUDA / OpenCL で実行し、最大絶対誤差を表示します。許容差は 8bit で 2 LSB、10bit 以上で
 3 LSB です。GPU が無い場合は終了コード 2 を返します。
 
-検証済み環境: RTX 2060 SUPER (sm_75) / CUDA 13.3 / MSVC 19.44 / NVIDIA OpenCL。
+検証済み環境: RTX 2060 SUPER (sm_75) / CUDA 13.3 / MSVC 19.44 と 19.51 / NVIDIA OpenCL。
 17 フィルタ x 3 フォーマット (+ unsharp の半径/閾値、contrast の adaptive、shadow の
 しきい値 0、rotate の 90/180/270、knn/nlmeans/curves/sbmorph/delogo/hqdn3d の
 バリエーション) の 102 ケースが両バックエンドで PASS、最大誤差 2 LSB です。

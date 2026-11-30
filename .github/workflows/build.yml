@@ -10,13 +10,13 @@ jobs:
   windows-msvc:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure (OpenCL plugin + self test + script host)
         shell: pwsh
         run: |
-          cmake --version
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 2>&1 | Tee-Object -FilePath configure.log
+          # No -G on purpose: the newest installed Visual Studio is used.
+          cmake -S . -B build 2>&1 | Tee-Object -FilePath configure.log
           if ($LASTEXITCODE -ne 0) {
             Get-Content configure.log | Select-Object -Last 12 | ForEach-Object { "::error::$_" }
             exit 1

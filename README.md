@@ -43,7 +43,7 @@ Requirements:
 
 | Item | Notes |
 | --- | --- |
-| OS / compiler | Windows x64, Visual Studio 2022 (tested with MSVC 19.4x) |
+| OS / compiler | Windows x64, Visual Studio 2022 or newer (tested with MSVC 19.44 and 19.51) |
 | CMake | 3.20 or newer |
 | CUDA | CUDA Toolkit, only for the CUDA plugin |
 | OpenCL | Headers are bundled in `include/CL/*`. `OpenCL.dll` is loaded at runtime |
@@ -56,9 +56,13 @@ scripts\build.bat
 ```
 
 This produces `build\Release\AvsCLVpp.dll` and `build\Release\vpp_selftest.exe`.
-`scripts\build.bat -DENABLE_CUDA=ON` also builds the CUDA plugin through CMake, but
-that requires **CUDA build integration inside Visual Studio** (otherwise CMake stops
-with `No CUDA toolset found`).
+The default CMake generator is used, so the newest installed Visual Studio is picked
+automatically; set `VPP_GENERATOR` (for example
+`set VPP_GENERATOR=Visual Studio 17 2022`) to force a specific one.
+
+The CMake option `ENABLE_CUDA` defaults to `OFF`. `scripts\build.bat -DENABLE_CUDA=ON`
+also builds the CUDA plugin through CMake, but that requires **CUDA build integration
+inside Visual Studio** (otherwise CMake stops with `No CUDA toolset found`).
 
 ### CUDA plugin (calling nvcc directly)
 
@@ -88,7 +92,7 @@ The self test runs every filter on synthetic 8-bit 4:2:0, 10-bit 4:2:0 and 16-bi
 and prints the maximum absolute error. The tolerance is 2 LSB for 8-bit and 3 LSB
 above that. The process exits with code 2 when no GPU is available.
 
-Tested on: RTX 2060 SUPER (sm_75) / CUDA 13.3 / MSVC 19.44 / NVIDIA OpenCL.
+Tested on: RTX 2060 SUPER (sm_75) / CUDA 13.3 / MSVC 19.44 and 19.51 / NVIDIA OpenCL.
 102 cases (17 filters x 3 formats, plus variants for the unsharp radius/threshold,
 contrast adaptive, shadow threshold 0, rotate 90/180/270 and
 knn/nlmeans/curves/sbmorph/delogo/hqdn3d) pass on both backends with a maximum error
